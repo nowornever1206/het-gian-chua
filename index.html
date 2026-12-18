@@ -18,9 +18,11 @@
   @keyframes bob { 50% { transform: translateY(-8px); } }
   h1 { margin: 0; font-size: clamp(22px, 6vw, 34px); }
   .btns { display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 56px; }
-  button { font: inherit; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-  #yes { background: #ff6b9a; color: #fff; box-shadow: 0 6px 16px rgba(255,107,154,.4); transition: transform .15s; }
-  #yes:hover { transform: scale(1.08); }
+  button { font: inherit; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  #yes { background: #ff6b9a; color: #fff; box-shadow: 0 6px 16px rgba(255,107,154,.4); --s: 1; transform: scale(var(--s)); transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  #yes:hover { transform: scale(calc(var(--s) * 1.08)); }
+  #guess.shake { animation: shake .3s; }
+  @keyframes shake { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
   #yes img { width: 26px; height: 26px; }
   #guess { background: #eee; color: #555; transition: left .18s ease-out, top .18s ease-out; z-index: 10; touch-action: none; }
   #guess.fly { position: fixed; margin: 0; }
@@ -69,13 +71,27 @@
   const yes = document.getElementById('yes');
   const SAFE = 90;   // chuột lại gần hơn khoảng này (px) là né
   const FAR = 220;   // vị trí mới phải cách chuột ít nhất ngần này
-  const PAD = 10;
+  const PAD = 28;   // đủ chỗ cho nút lắc nghiêng 12° không lố mép
 
   // khoảng cách từ điểm (x,y) tới hình chữ nhật r (0 nếu ở trong)
   const dist = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
   const overlap = (a, b) => !(a.right + 12 < b.left || a.left - 12 > b.right || a.bottom + 12 < b.top || a.top - 12 > b.bottom);
 
+  // mỗi lần bị "bắt hụt": đổi câu trêu, "Rồi nha" to dần, rung máy (Android)
+  const TEASE = ['Hụt rồi 😝', 'Không bấm được đâu', 'Bấm nút hồng đi mà 🥺', 'Chạy nè 🏃', 'Thôi mà 😭', 'Năn nỉ đó 🙏', 'Nút kia kìa 👉', 'Mệt quá à 😮‍💨'];
+  let n = 0, last = 0;
+  function tease() {
+    const now = Date.now();
+    if (now - last < 500) return;   // né liên tục khi rê chuột thì không đổi chữ quá nhanh
+    last = now;
+    guess.textContent = TEASE[n++ % TEASE.length];
+    yes.style.setProperty('--s', Math.min(1 + n * 0.1, 1.8));
+    guess.classList.remove('shake'); void guess.offsetWidth; guess.classList.add('shake');
+    if (navigator.vibrate) navigator.vibrate(40);
+  }
+
   function flee(x, y) {
+    tease();
     const r = guess.getBoundingClientRect();
     if (!guess.classList.contains('fly')) {        // lần đầu: tách khỏi hàng nút, giữ nguyên chỗ
       guess.classList.add('fly');
