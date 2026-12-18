@@ -14,51 +14,43 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #333;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .page { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 16px; text-align: center; }
-  .cat { width: min(260px, 60vw); aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,.12); pointer-events: none; animation: bob 2.4s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translateY(-8px); } }
+  .cat { width: min(260px, 60vw); aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,.12); pointer-events: none; }
   h1 { margin: 0; font-size: clamp(22px, 6vw, 34px); }
+  h1 span { display: inline-block; }
   .btns { display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 56px; }
   button { font: inherit; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-  #yes { background: #ff6b9a; color: #fff; box-shadow: 0 6px 16px rgba(255,107,154,.4); --s: 1; transform: scale(var(--s)); transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
-  #yes:hover { transform: scale(calc(var(--s) * 1.08)); }
-  #guess.shake { animation: shake .3s; }
-  @keyframes shake { 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
-  #guess { background: #eee; color: #555; transition: left .18s ease-out, top .18s ease-out; z-index: 10; touch-action: none; }
+  #yes { background: #ff6b9a; color: #fff; box-shadow: 0 6px 16px rgba(255,107,154,.4); }
+  #guess { background: #eee; color: #555; z-index: 10; touch-action: none; }
   #guess.fly { position: fixed; margin: 0; }
+  .bike { position: fixed; left: 0; bottom: 8px; width: 120px; pointer-events: none; z-index: 1; }
 
   /* loading mặt buồn */
-  #loading { position: fixed; inset: 0; z-index: 50; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity .5s; }
-  #loading.hide { opacity: 0; pointer-events: none; }
-  .face { position: relative; width: 120px; height: 120px; border-radius: 50%; background: #ffd6e0; box-shadow: inset -8px -10px 0 #ffc2d1; animation: sway 2s ease-in-out infinite; }
-  @keyframes sway { 50% { transform: rotate(-6deg) translateY(4px); } }
-  .eye { position: absolute; top: 46px; width: 14px; height: 14px; border-radius: 50%; background: #444; animation: blink 3s infinite; }
+  #loading { position: fixed; inset: 0; z-index: 50; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .face { position: relative; width: 120px; height: 120px; border-radius: 50%; background: #ffd6e0; box-shadow: inset -8px -10px 0 #ffc2d1; }
+  .eye { position: absolute; top: 46px; width: 14px; height: 14px; border-radius: 50%; background: #444; }
   .eye.l { left: 34px; } .eye.r { right: 34px; }
-  @keyframes blink { 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
   .mouth { position: absolute; left: 44px; top: 78px; width: 32px; height: 16px; border: 4px solid #444; border-bottom: 0; border-radius: 32px 32px 0 0; }
-  .tear { position: absolute; left: 38px; top: 60px; width: 9px; height: 13px; background: #6cc4ff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: drip 1.6s ease-in infinite; }
-  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+  .tear { position: absolute; left: 38px; top: 60px; width: 9px; height: 13px; background: #6cc4ff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0; }
   #loading p { margin: 0; color: #888; font-size: 17px; }
   .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
   @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
   .bar { width: 180px; height: 8px; border-radius: 8px; background: #f3f3f3; overflow: hidden; }
-  .bar div { height: 100%; width: 0; background: #ff6b9a; border-radius: 8px; animation: fill 2.6s ease-in-out forwards; }
-  @keyframes fill { to { width: 100%; } }
+  .bar div { height: 100%; width: 100%; background: #ff6b9a; border-radius: 8px; transform-origin: left; transform: scaleX(0); }
 
   /* bức thư */
-  #letter { position: fixed; inset: 0; background: #fff; display: none; align-items: center; justify-content: center; }
-  #letter.show { display: flex; }
-  .env { position: relative; width: min(340px, 88vw); height: 220px; margin-top: 200px; background: #f8c8d4; border-radius: 0 0 12px 12px; perspective: 800px; }
-  .flap { position: absolute; top: 0; left: 0; width: 100%; height: 0; border-left: calc(min(340px, 88vw) / 2) solid transparent; border-right: calc(min(340px, 88vw) / 2) solid transparent; border-top: 120px solid #f4a9bd; transform-origin: top; z-index: 3; transition: transform .7s ease .3s, z-index 0s .65s; }
+  #letter { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  .env { position: relative; width: min(340px, 88vw); height: 220px; margin-top: 190px; background: #f8c8d4; border-radius: 0 0 12px 12px; perspective: 800px; }
+  .flap { position: absolute; top: 0; left: 0; width: 100%; height: 0; border-left: calc(min(340px, 88vw) / 2) solid transparent; border-right: calc(min(340px, 88vw) / 2) solid transparent; border-top: 120px solid #f4a9bd; transform-origin: top; z-index: 3; }
   .front { position: absolute; inset: 0; border-radius: 0 0 12px 12px; z-index: 4; pointer-events: none;
     background: linear-gradient(to top right, #f6b8c8 50%, transparent 50.5%) left/50% 100% no-repeat, linear-gradient(to top left, #f6b8c8 50%, transparent 50.5%) right/50% 100% no-repeat; }
-  .paper { position: absolute; left: 6%; right: 6%; bottom: 10px; height: 190px; background: #fffaf3; border-radius: 8px; padding: 18px 16px; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.1); transition: transform .9s cubic-bezier(.2,.8,.3,1.2) 1s, height .9s ease 1s; overflow: hidden; }
-  #letter.open .flap { transform: rotateX(180deg); z-index: 1; }
-  #letter.open .paper { transform: translateY(-130px); height: 340px; z-index: 5; }
+  .paper { position: absolute; left: 6%; right: 6%; bottom: 10px; height: 190px; background: #fffaf3; border-radius: 8px; padding: 18px 16px; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.1); overflow: hidden; }
   .paper p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
   .paper a { display: inline-block; background: #1877f2; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; -webkit-user-select: none; }
-  .heart { position: fixed; bottom: -30px; font-size: 22px; animation: up 4s linear forwards; pointer-events: none; }
-  @keyframes up { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+  .cook { width: 150px; margin-top: 14px; pointer-events: none; overflow: visible; }
+  @media (max-height: 720px) { #letter { padding-top: 40px; } .cook { width: 110px; } }
+  .heart { position: fixed; bottom: -30px; font-size: 22px; pointer-events: none; }
 </style>
+<script src="vendor/gsap.min.js"></script>
 </head>
 <body>
 <div id="loading">
@@ -74,6 +66,15 @@
     <button id="yes">Rồi nha 😏</button>
     <button id="guess" tabindex="-1">Đoán xem</button>
   </div>
+  <!-- xe đạp chạy ngang đáy màn hình -->
+  <svg class="bike" viewBox="0 0 140 90" aria-hidden="true">
+    <g class="wheel"><circle cx="30" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M30 45v40M10 65h40M16 51l28 28M44 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="30" cy="65" r="3" fill="#555"/></g>
+    <g class="wheel"><circle cx="110" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M110 45v40M90 65h40M96 51l28 28M124 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="110" cy="65" r="3" fill="#555"/></g>
+    <path d="M30 65L65 65L55 35ZM55 35L95 37M65 65L95 37L110 65M95 37L92 22H104" fill="none" stroke="#ff6b9a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="45" y="27" width="20" height="6" rx="3" fill="#555"/>
+    <path d="M100 26h30l-4 18h-22z" fill="#f4c27a" stroke="#d9a25a" stroke-width="2"/>
+    <text class="basket" x="106" y="32" font-size="16">💖</text>
+  </svg>
 </main>
 
 <section id="letter" aria-live="polite">
@@ -87,33 +88,89 @@
     </div>
     <div class="front"></div>
   </div>
+  <!-- chảo đang nấu: trứng trái tim lật lên lật xuống -->
+  <svg class="cook" viewBox="0 0 160 110" aria-hidden="true">
+    <path class="steam" d="M52 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+    <path class="steam" d="M72 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+    <path class="steam" d="M92 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
+    <g class="flame"><path d="M50 108c-8-6-4-14 0-18 0 6 6 6 4 12 0 3-2 5-4 6z" fill="#ff8c42"/><path d="M70 108c-9-7-4-16 0-20 0 7 7 7 4 14-1 3-2 5-4 6z" fill="#ffb703"/><path d="M90 108c-8-6-4-14 0-18 0 6 6 6 4 12 0 3-2 5-4 6z" fill="#ff8c42"/></g>
+    <g class="pan">
+      <rect x="116" y="74" width="40" height="8" rx="4" fill="#8b5a2b"/>
+      <ellipse cx="70" cy="80" rx="50" ry="12" fill="#555"/>
+      <ellipse cx="70" cy="77" rx="44" ry="8" fill="#777"/>
+    </g>
+    <g class="egg">
+      <ellipse cx="70" cy="72" rx="22" ry="9" fill="#fff" stroke="#eee"/>
+      <path d="M70 78C62 72 60 66 65 64c3-1 5 1 5 3 0-2 2-4 5-3 5 2 3 8-5 14z" fill="#ffb703"/>
+    </g>
+  </svg>
 </section>
 
 <script>
 (() => {
-  const loading = document.getElementById('loading');
-  setTimeout(() => { loading.classList.add('hide'); setTimeout(() => loading.remove(), 500); }, 2800);
-  const guess = document.getElementById('guess');
-  const yes = document.getElementById('yes');
+  const $ = s => document.querySelector(s);
+  const loading = $('#loading'), home = $('#home'), guess = $('#guess'), yes = $('#yes'), bike = $('.bike');
+
+  // GSAP không tải được thì vẫn vào được trang, chỉ mất hiệu ứng
+  if (!window.gsap) { loading.remove(); return; }
+
+  // ---------- loading mặt buồn ----------
+  const loops = [
+    gsap.to('.face', { rotation: -6, y: 4, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
+    gsap.to('.eye', { scaleY: .1, duration: .08, yoyo: true, repeat: -1, repeatDelay: 2.6 }),
+    gsap.fromTo('.tear', { y: 0, opacity: 0 }, { keyframes: [{ opacity: 1, duration: .25 }, { y: 46, opacity: 0, duration: 1.1, ease: 'power2.in' }], repeat: -1 }),
+  ];
+  // chữ tiêu đề tách theo từ để bay vào lần lượt
+  const h1 = $('h1');
+  h1.innerHTML = h1.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  gsap.set(home, { autoAlpha: 0 });
+
+  gsap.timeline()
+    .to('.bar div', { scaleX: 1, duration: 2.6, ease: 'power1.inOut' })
+    .to('.face', { scale: 0, rotation: 20, duration: .4, ease: 'back.in(2)' })
+    .to(loading, { autoAlpha: 0, duration: .35, onComplete: () => { loops.forEach(t => t.kill()); loading.remove(); } }, '<.2')
+    .set(home, { autoAlpha: 1 })
+    .from('.cat', { scale: 0, rotation: -25, duration: .8, ease: 'back.out(1.8)' })
+    .from('h1 span', { y: 30, autoAlpha: 0, duration: .45, stagger: .06, ease: 'back.out(2)' }, '-=.4')
+    .from('.btns button', { scale: 0, duration: .5, stagger: .12, ease: 'elastic.out(1, .5)' }, '-=.2')
+    .add(() => { gsap.to('.cat', { y: -8, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' }); startBike(); });
+
+  // ---------- xe đạp ----------
+  function startBike() {
+    gsap.to('.bike .wheel', { rotation: 360, transformOrigin: '50% 50%', duration: .7, repeat: -1, ease: 'none' });
+    gsap.to('.bike .basket', { y: -4, duration: .25, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    gsap.to(bike, { y: -3, duration: .18, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    gsap.fromTo(bike, { x: -140 }, { x: () => innerWidth + 20, duration: 8, ease: 'none', repeat: -1, repeatRefresh: true });
+  }
+
+  // ---------- nút "Đoán xem" né chuột ----------
   const SAFE = 90;   // chuột lại gần hơn khoảng này (px) là né
   const FAR = 220;   // vị trí mới phải cách chuột ít nhất ngần này
-  const PAD = 28;   // đủ chỗ cho nút lắc nghiêng 12° không lố mép
+  const PAD = 28;    // đủ chỗ cho nút lắc nghiêng không lố mép
+  let tx = 0, ty = 0, ys = 1;   // vị trí đích của nút xám, độ to đích của nút hồng
 
   // khoảng cách từ điểm (x,y) tới hình chữ nhật r (0 nếu ở trong)
   const dist = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
   const overlap = (a, b) => !(a.right + 12 < b.left || a.left - 12 > b.right || a.bottom + 12 < b.top || a.top - 12 > b.bottom);
+  // khung nút hồng ở độ to đích (không phải độ to đang tween dở)
+  const yesRect = () => {
+    const r = yes.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    const w = yes.offsetWidth * ys / 2, h = yes.offsetHeight * ys / 2;
+    return { left: cx - w, right: cx + w, top: cy - h, bottom: cy + h };
+  };
 
-  // mỗi lần bị "bắt hụt": đổi câu trêu, "Rồi nha" to dần, rung máy (Android)
+  // mỗi lần bị "bắt hụt": đổi câu trêu, nút hồng to dần, rung máy (Android)
   const TEASE = ['Hụt rồi 😝', 'Không bấm được đâu', 'Bấm nút hồng đi mà 🥺', 'Chạy nè 🏃', 'Thôi mà 😭', 'Năn nỉ đó 🙏', 'Nút kia kìa 👉', 'Mệt quá à 😮‍💨'];
   let n = 0, last = 0;
   function tease() {
     const now = Date.now();
-    if (now - last < 500) return;   // né liên tục khi rê chuột thì không đổi chữ quá nhanh
+    if (now - last < 500) return;   // rê chuột liên tục thì không đổi chữ quá nhanh
     last = now;
     guess.textContent = TEASE[n++ % TEASE.length];
-    yes.style.setProperty('--s', Math.min(1 + n * 0.1, 1.8));
-    guess.classList.remove('shake'); void guess.offsetWidth; guess.classList.add('shake');
-    if (navigator.vibrate) navigator.vibrate(40);
+    ys = Math.min(1 + n * 0.1, 1.8);
+    gsap.to(yes, { scale: ys, duration: .6, ease: 'elastic.out(1, .4)' });
+    gsap.fromTo(guess, { rotation: -12 }, { rotation: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(40);
   }
 
   function flee(x, y) {
@@ -121,11 +178,11 @@
     const r = guess.getBoundingClientRect();
     if (!guess.classList.contains('fly')) {        // lần đầu: tách khỏi hàng nút, giữ nguyên chỗ
       guess.classList.add('fly');
-      guess.style.left = r.left + 'px'; guess.style.top = r.top + 'px';
+      tx = r.left; ty = r.top; gsap.set(guess, { left: tx, top: ty, scale: 1 });
     }
-    const w = r.width, h = r.height;
+    const w = guess.offsetWidth, h = guess.offsetHeight;
     const maxX = innerWidth - w - PAD, maxY = innerHeight - h - PAD;
-    const yr = yes.getBoundingClientRect();
+    const yr = yesRect();
     let best = null, bestD = -1;
     for (let i = 0; i < 60; i++) {
       const L = PAD + Math.random() * Math.max(0, maxX - PAD);
@@ -136,15 +193,16 @@
       if (d > bestD) { bestD = d; best = c; }
       if (d >= FAR) break;
     }
-    if (best) { guess.style.left = best.left + 'px'; guess.style.top = best.top + 'px'; }
+    if (best) {
+      tx = best.left; ty = best.top;
+      gsap.to(guess, { left: tx, top: ty, duration: .3, ease: 'expo.out', overwrite: 'auto' });   // expo.out: vọt đi ngay frame đầu
+    }
   }
 
-  // né theo vị trí đích (đã set), không theo vị trí đang trượt animation
-  const target = () => {
-    if (!guess.classList.contains('fly')) return guess.getBoundingClientRect();
-    const L = parseFloat(guess.style.left), T = parseFloat(guess.style.top);
-    return { left: L, top: T, right: L + guess.offsetWidth, bottom: T + guess.offsetHeight };
-  };
+  // né theo cả vị trí đích lẫn vị trí đang bay dở
+  const target = () => guess.classList.contains('fly')
+    ? { left: tx, top: ty, right: tx + guess.offsetWidth, bottom: ty + guess.offsetHeight }
+    : guess.getBoundingClientRect();
   const near = (x, y) => Math.min(dist(x, y, target()), dist(x, y, guess.getBoundingClientRect())) < SAFE;
 
   document.addEventListener('pointermove', e => { if (near(e.clientX, e.clientY)) flee(e.clientX, e.clientY); }, { passive: true });
@@ -155,17 +213,42 @@
   guess.addEventListener('focus', () => { guess.blur(); flee(innerWidth / 2, innerHeight / 2); });
   addEventListener('resize', () => { if (guess.classList.contains('fly')) flee(-999, -999); });
 
+  yes.addEventListener('pointerenter', () => gsap.to(yes, { scale: ys * 1.08, duration: .2 }));
+  yes.addEventListener('pointerleave', () => gsap.to(yes, { scale: ys, duration: .2 }));
+
+  // ---------- bức thư ----------
   yes.addEventListener('click', () => {
-    document.getElementById('home').style.display = 'none';
-    const L = document.getElementById('letter');
-    L.classList.add('show');
-    requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add('open')));
-    for (let i = 0; i < 24; i++) setTimeout(() => {
+    gsap.killTweensOf([bike, '.bike .wheel', '.bike .basket', '.cat']);
+    home.style.display = 'none';
+    const L = $('#letter');
+    L.style.display = 'flex';
+    gsap.timeline()
+      .from('.env', { y: 120, autoAlpha: 0, duration: .7, ease: 'back.out(1.6)' })
+      .from('.cook', { scale: 0, autoAlpha: 0, duration: .5, ease: 'back.out(2)' }, '-=.3')
+      .to('.flap', { rotationX: 180, duration: .6, ease: 'power2.inOut' })
+      .set('.flap', { zIndex: 1 }, '-=.3')
+      .set('.paper', { zIndex: 5 })
+      .to('.paper', { y: -130, height: 340, duration: .9, ease: 'back.out(1.2)' })
+      .from('.paper > *', { y: 16, autoAlpha: 0, stagger: .15, duration: .4 }, '-=.4')
+      .to('.paper a', { scale: 1.06, duration: .6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+
+    // chảo: trứng tim lật, khói bốc, lửa nhảy
+    gsap.timeline({ repeat: -1, repeatDelay: .5, delay: .8 })
+      .to('.cook .egg', { y: -46, rotation: 180, transformOrigin: '50% 50%', duration: .45, ease: 'power2.out' })
+      .to('.cook .egg', { y: 0, rotation: 360, duration: .45, ease: 'power2.in' })
+      .to('.cook .pan', { y: 3, duration: .08, yoyo: true, repeat: 1 })
+      .set('.cook .egg', { rotation: 0 });
+    gsap.fromTo('.cook .steam', { y: 6, autoAlpha: 0 }, { keyframes: [{ y: -6, autoAlpha: .9, duration: .8 }, { y: -18, autoAlpha: 0, duration: .8 }], stagger: { each: .5, repeat: -1 } });
+    gsap.to('.cook .flame path', { scaleY: .7, transformOrigin: '50% 100%', duration: .15, yoyo: true, repeat: -1, stagger: .07 });
+
+    for (let i = 0; i < 24; i++) {
       const h = document.createElement('span');
       h.className = 'heart'; h.textContent = ['💖', '💕', '🌸', '✨'][i % 4];
       h.style.left = Math.random() * 100 + 'vw';
-      document.body.appendChild(h); setTimeout(() => h.remove(), 4200);
-    }, i * 140);
+      document.body.appendChild(h);
+      gsap.to(h, { y: -innerHeight - 60, x: gsap.utils.random(-60, 60), rotation: gsap.utils.random(-90, 90), autoAlpha: 0,
+        duration: gsap.utils.random(3, 5), delay: i * .14, ease: 'power1.out', onComplete: () => h.remove() });
+    }
   });
 
   // rào chống share/copy: chặn chuột phải, copy, kéo ảnh, phím tắt lưu/xem nguồn
