@@ -142,8 +142,10 @@
   const store = (s, k, v) => { try { return v === undefined ? s.getItem(k) : s.setItem(k, v); } catch (_) { return null; } };
   const okKey = location.hash.slice(1) === KEY || store(sessionStorage, FLAG) === 'key';   // sessionStorage: lỡ tải lại giữa chừng vẫn xem tiếp được
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // xoá mã khỏi thanh địa chỉ: copy link gửi đi sẽ không mở được
-  if (store(localStorage, FLAG) || !okKey) {
-    document.body.innerHTML = '<div class="locked">🙈<p>Thư này chỉ mở được 1 lần thôi nha</p></div>';
+  const MAX = 3;   // số lần đọc hết thư mỗi máy (1 lần đầu + thêm 2); máy đã đọc 1 lần (cờ cũ = '1') còn 2 lần
+  const used = parseInt(store(localStorage, FLAG), 10) || 0;
+  if (used >= MAX || !okKey) {
+    document.body.innerHTML = '<div class="locked">🙈<p>Hết lượt mở thư rồi nha</p></div>';
     return;
   }
   store(sessionStorage, FLAG, 'key');
@@ -517,7 +519,7 @@
       .to('.paper', { y: () => -env.offsetHeight * .55, height: 350, duration: 1.4, ease: 'power2.out' })
       .from('.paper > *', { y: 14, autoAlpha: 0, stagger: .35, duration: .7 }, '-=.6')
       .add(() => {
-        store(localStorage, FLAG, '1');   // đã đọc hết thư: khoá máy này
+        store(localStorage, FLAG, String(used + 1));   // đọc hết thư: trừ 1 lượt của máy này
         gsap.to('.paper a', { scale: 1.06, duration: .6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
         for (let i = 0; i < 12; i++) {
           const h = document.createElement('span');
