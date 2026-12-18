@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🥺</title>
+<!-- chống share: không index, không preview link, không gửi referrer -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #333;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .page { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 16px; text-align: center; }
+  .cat { width: min(260px, 60vw); aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,.12); pointer-events: none; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  h1 { margin: 0; font-size: clamp(22px, 6vw, 34px); }
+  .btns { display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 56px; }
+  button { font: inherit; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  #yes { background: #ff6b9a; color: #fff; box-shadow: 0 6px 16px rgba(255,107,154,.4); transition: transform .15s; }
+  #yes:hover { transform: scale(1.08); }
+  #yes img { width: 26px; height: 26px; }
+  #guess { background: #eee; color: #555; transition: left .18s ease-out, top .18s ease-out; z-index: 10; touch-action: none; }
+  #guess.fly { position: fixed; margin: 0; }
+
+  /* bức thư */
+  #letter { position: fixed; inset: 0; background: #fff; display: none; align-items: center; justify-content: center; }
+  #letter.show { display: flex; }
+  .env { position: relative; width: min(340px, 88vw); height: 220px; margin-top: 160px; background: #f8c8d4; border-radius: 0 0 12px 12px; perspective: 800px; }
+  .flap { position: absolute; top: 0; left: 0; width: 100%; height: 0; border-left: calc(min(340px, 88vw) / 2) solid transparent; border-right: calc(min(340px, 88vw) / 2) solid transparent; border-top: 120px solid #f4a9bd; transform-origin: top; z-index: 3; transition: transform .7s ease .3s, z-index 0s .65s; }
+  .front { position: absolute; inset: 0; border-radius: 0 0 12px 12px; z-index: 4; pointer-events: none;
+    background: linear-gradient(to top right, #f6b8c8 50%, transparent 50.5%) left/50% 100% no-repeat, linear-gradient(to top left, #f6b8c8 50%, transparent 50.5%) right/50% 100% no-repeat; }
+  .paper { position: absolute; left: 6%; right: 6%; bottom: 10px; height: 190px; background: #fffaf3; border-radius: 8px; padding: 18px 16px; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.1); transition: transform .9s cubic-bezier(.2,.8,.3,1.2) 1s, height .9s ease 1s; overflow: hidden; }
+  #letter.open .flap { transform: rotateX(180deg); z-index: 1; }
+  #letter.open .paper { transform: translateY(-170px); height: 300px; z-index: 5; }
+  .paper p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
+  .paper a { display: inline-block; background: #1877f2; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; -webkit-user-select: none; }
+  .heart { position: fixed; bottom: -30px; font-size: 22px; animation: up 4s linear forwards; pointer-events: none; }
+  @keyframes up { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<main class="page" id="home">
+  <img class="cat" src="cat.webp" alt="mèo khóc" draggable="false">
+  <h1>Bạn Như Ý hết giận mình chưa ạ? 🥺</h1>
+  <div class="btns">
+    <button id="yes">Rồi nha <img src="smirk.png" alt="😏" draggable="false"></button>
+    <button id="guess" tabindex="-1">Đoán xem</button>
+  </div>
+</main>
+
+<section id="letter" aria-live="polite">
+  <div class="env">
+    <div class="flap"></div>
+    <div class="paper">
+      <p>Gửi Như Ý 💌</p>
+      <p>Nếu bạn hết giận Nam Phong rồi, hãy bấm vào link này và gửi Nam Phong một icon bất kì nha 🥰</p>
+      <a href="https://www.facebook.com/tran.nam.phong.558266" target="_blank" rel="noopener noreferrer">Gửi icon cho Nam Phong</a>
+    </div>
+    <div class="front"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const guess = document.getElementById('guess');
+  const yes = document.getElementById('yes');
+  const SAFE = 90;   // chuột lại gần hơn khoảng này (px) là né
+  const FAR = 220;   // vị trí mới phải cách chuột ít nhất ngần này
+  const PAD = 10;
+
+  // khoảng cách từ điểm (x,y) tới hình chữ nhật r (0 nếu ở trong)
+  const dist = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+  const overlap = (a, b) => !(a.right + 12 < b.left || a.left - 12 > b.right || a.bottom + 12 < b.top || a.top - 12 > b.bottom);
+
+  function flee(x, y) {
+    const r = guess.getBoundingClientRect();
+    if (!guess.classList.contains('fly')) {        // lần đầu: tách khỏi hàng nút, giữ nguyên chỗ
+      guess.classList.add('fly');
+      guess.style.left = r.left + 'px'; guess.style.top = r.top + 'px';
+    }
+    const w = r.width, h = r.height;
+    const maxX = innerWidth - w - PAD, maxY = innerHeight - h - PAD;
+    const yr = yes.getBoundingClientRect();
+    let best = null, bestD = -1;
+    for (let i = 0; i < 60; i++) {
+      const L = PAD + Math.random() * Math.max(0, maxX - PAD);
+      const T = PAD + Math.random() * Math.max(0, maxY - PAD);
+      const c = { left: L, top: T, right: L + w, bottom: T + h };
+      if (overlap(c, yr)) continue;
+      const d = dist(x, y, c);
+      if (d > bestD) { bestD = d; best = c; }
+      if (d >= FAR) break;
+    }
+    if (best) { guess.style.left = best.left + 'px'; guess.style.top = best.top + 'px'; }
+  }
+
+  // né theo vị trí đích (đã set), không theo vị trí đang trượt animation
+  const target = () => {
+    if (!guess.classList.contains('fly')) return guess.getBoundingClientRect();
+    const L = parseFloat(guess.style.left), T = parseFloat(guess.style.top);
+    return { left: L, top: T, right: L + guess.offsetWidth, bottom: T + guess.offsetHeight };
+  };
+  const near = (x, y) => Math.min(dist(x, y, target()), dist(x, y, guess.getBoundingClientRect())) < SAFE;
+
+  document.addEventListener('pointermove', e => { if (near(e.clientX, e.clientY)) flee(e.clientX, e.clientY); }, { passive: true });
+  // chạm/nhấn trực tiếp (điện thoại, chuột nhảy cóc): chặn rồi né
+  const block = e => { e.preventDefault(); e.stopPropagation(); const p = e.touches ? e.touches[0] : e; flee(p.clientX ?? innerWidth / 2, p.clientY ?? innerHeight / 2); };
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'contextmenu'].forEach(t => guess.addEventListener(t, block, { passive: false }));
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (near(t.clientX, t.clientY)) flee(t.clientX, t.clientY); }, { passive: true });
+  guess.addEventListener('focus', () => { guess.blur(); flee(innerWidth / 2, innerHeight / 2); });
+  addEventListener('resize', () => { if (guess.classList.contains('fly')) flee(-999, -999); });
+
+  yes.addEventListener('click', () => {
+    document.getElementById('home').style.display = 'none';
+    const L = document.getElementById('letter');
+    L.classList.add('show');
+    requestAnimationFrame(() => requestAnimationFrame(() => L.classList.add('open')));
+    for (let i = 0; i < 24; i++) setTimeout(() => {
+      const h = document.createElement('span');
+      h.className = 'heart'; h.textContent = ['💖', '💕', '🌸', '✨'][i % 4];
+      h.style.left = Math.random() * 100 + 'vw';
+      document.body.appendChild(h); setTimeout(() => h.remove(), 4200);
+    }, i * 140);
+  });
+
+  // rào chống share/copy: chặn chuột phải, copy, kéo ảnh, phím tắt lưu/xem nguồn
+  ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(k)) || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k))) e.preventDefault();
+  });
+  // không cho nhúng vào trang khác (iframe)
+  try { if (top !== self) top.location = self.location; } catch (_) {}
+})();
+</script>
+</body>
+</html>
