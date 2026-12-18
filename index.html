@@ -23,6 +23,8 @@
   #guess { background: #eee; color: #555; z-index: 10; touch-action: none; }
   #guess.fly { position: fixed; margin: 0; }
   .bike { position: fixed; left: 0; bottom: 8px; width: 120px; pointer-events: none; z-index: 1; }
+  .locked { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 64px; text-align: center; padding: 20px; }
+  .locked p { font-size: 20px; color: #777; }
 
   /* loading mặt buồn */
   #loading { position: fixed; inset: 0; z-index: 50; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
@@ -37,17 +39,20 @@
   .bar { width: 180px; height: 8px; border-radius: 8px; background: #f3f3f3; overflow: hidden; }
   .bar div { height: 100%; width: 100%; background: #ff6b9a; border-radius: 8px; transform-origin: left; transform: scaleX(0); }
 
-  /* bức thư */
-  #letter { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; }
-  .env { position: relative; width: min(340px, 88vw); height: 220px; margin-top: 190px; background: #f8c8d4; border-radius: 0 0 12px 12px; perspective: 800px; }
-  .flap { position: absolute; top: 0; left: 0; width: 100%; height: 0; border-left: calc(min(340px, 88vw) / 2) solid transparent; border-right: calc(min(340px, 88vw) / 2) solid transparent; border-top: 120px solid #f4a9bd; transform-origin: top; z-index: 3; }
-  .front { position: absolute; inset: 0; border-radius: 0 0 12px 12px; z-index: 4; pointer-events: none;
-    background: linear-gradient(to top right, #f6b8c8 50%, transparent 50.5%) left/50% 100% no-repeat, linear-gradient(to top left, #f6b8c8 50%, transparent 50.5%) right/50% 100% no-repeat; }
-  .paper { position: absolute; left: 6%; right: 6%; bottom: 10px; height: 190px; background: #fffaf3; border-radius: 8px; padding: 18px 16px; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.1); overflow: hidden; }
-  .paper p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
+  /* hành trình: 1 thế giới SVG, camera = viewBox */
+  #journey { position: fixed; inset: 0; z-index: 20; display: none; background: #fff6f9; }
+  #world { width: 100%; height: 100%; display: block; }
+  #flash { position: fixed; inset: 0; z-index: 60; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* phong thư xám */
+  #letter { position: fixed; inset: 0; background: #f4f4f4; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  .env { position: relative; width: min(380px, 90vw); aspect-ratio: 100 / 56; margin-top: 300px; background: #c9c6c0; box-shadow: 0 2px 6px rgba(0,0,0,.18); perspective: 900px; }
+  .env svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .pocket { z-index: 3; pointer-events: none; }
+  .flap { z-index: 4; transform-origin: top; pointer-events: none; }
+  .paper { position: absolute; left: 5%; right: 5%; bottom: 6px; height: 85%; background: #fffdf8; border-radius: 4px; padding: 18px 16px; z-index: 2; box-shadow: 0 2px 10px rgba(0,0,0,.12); overflow: hidden; }
+  .paper p { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
   .paper a { display: inline-block; background: #1877f2; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; -webkit-user-select: none; }
-  .cook { width: 150px; margin-top: 14px; pointer-events: none; overflow: visible; }
-  @media (max-height: 720px) { #letter { padding-top: 40px; } .cook { width: 110px; } }
   .heart { position: fixed; bottom: -30px; font-size: 22px; pointer-events: none; }
 </style>
 <script src="vendor/gsap.min.js"></script>
@@ -66,61 +71,94 @@
     <button id="yes">Rồi nha 😏</button>
     <button id="guess" tabindex="-1">Đoán xem</button>
   </div>
-  <!-- xe đạp chạy ngang đáy màn hình -->
-  <svg class="bike" viewBox="0 0 140 90" aria-hidden="true">
-    <g class="wheel"><circle cx="30" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M30 45v40M10 65h40M16 51l28 28M44 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="30" cy="65" r="3" fill="#555"/></g>
-    <g class="wheel"><circle cx="110" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M110 45v40M90 65h40M96 51l28 28M124 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="110" cy="65" r="3" fill="#555"/></g>
-    <path d="M30 65L65 65L55 35ZM55 35L95 37M65 65L95 37L110 65M95 37L92 22H104" fill="none" stroke="#6c8ebf" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="45" y="27" width="20" height="6" rx="3" fill="#555"/>
-    <path d="M100 26h30l-4 18h-22z" fill="#f4c27a" stroke="#d9a25a" stroke-width="2"/>
-    <text class="basket" x="106" y="32" font-size="16">🥺</text>
-  </svg>
 </main>
+
+<!-- xe đạp chạy ngang trang chính -->
+<svg class="bike" viewBox="0 0 140 90" aria-hidden="true">
+  <g class="wheel"><circle cx="30" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M30 45v40M10 65h40M16 51l28 28M44 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="30" cy="65" r="3" fill="#555"/></g>
+  <g class="wheel"><circle cx="110" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M110 45v40M90 65h40M96 51l28 28M124 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="110" cy="65" r="3" fill="#555"/></g>
+  <path d="M30 65L65 65L55 35ZM55 35L95 37M65 65L95 37L110 65M95 37L92 22H104" fill="none" stroke="#6c8ebf" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="45" y="27" width="20" height="6" rx="3" fill="#555"/>
+  <path d="M100 26h30l-4 18h-22z" fill="#f4c27a" stroke="#d9a25a" stroke-width="2"/>
+  <text class="basket" x="106" y="32" font-size="16">🥺</text>
+</svg>
+
+<!-- hành trình: vòng quay → người đạp xe, khu vui chơi, công viên → photobooth (phần lớn vẽ bằng JS) -->
+<div id="journey" aria-hidden="true">
+  <svg id="world" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-600" x2="0" y2="700"><stop offset="0" stop-color="#ffd6e4"/><stop offset="1" stop-color="#fff6f9"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect x="-4000" y="-5000" width="10000" height="5705" fill="url(#sky)"/>
+    <g id="L-back"></g>
+    <rect x="-4000" y="700" width="10000" height="5000" fill="#bfe6a8"/>
+    <rect x="-4000" y="772" width="10000" height="40" fill="#f6e3c4"/>
+    <path d="M-4000 772H6000M-4000 812H6000" stroke="#e9cfa6" stroke-width="2"/>
+    <g id="L-mid"></g>
+    <!-- photobooth -->
+    <g transform="translate(1330 444)">
+      <defs><clipPath id="stripClip"><rect x="215" y="184" width="35" height="0"/></clipPath></defs>
+      <rect x="150" y="80" width="110" height="176" rx="8" fill="#e85d75"/>
+      <rect x="160" y="60" width="90" height="24" rx="6" fill="#333"/>
+      <text x="205" y="77" fill="#ffd166" font-size="14" font-weight="700" text-anchor="middle" font-family="sans-serif">PHOTO</text>
+      <g class="bulbs" fill="#ffd166"><circle cx="166" cy="66" r="2"/><circle cx="244" cy="66" r="2"/><circle cx="166" cy="78" r="2"/><circle cx="244" cy="78" r="2"/></g>
+      <g class="curtain"><rect x="160" y="95" width="45" height="150" fill="#7b2cbf"/><path d="M171 95v150M183 95v150M195 95v150" stroke="#5a189a" stroke-width="2"/></g>
+      <rect x="215" y="100" width="35" height="30" rx="4" fill="#222"/>
+      <circle class="lens" cx="232" cy="115" r="8" fill="#555" stroke="#aaa" stroke-width="2"/>
+      <rect x="215" y="180" width="35" height="4" fill="#222"/>
+      <g clip-path="url(#stripClip)">
+        <rect x="219" y="184" width="27" height="92" fill="#fff" stroke="#ddd"/>
+        <text x="232" y="207" font-size="16" text-anchor="middle">🥺</text>
+        <text x="232" y="236" font-size="16" text-anchor="middle">😔</text>
+        <text x="232" y="265" font-size="16" text-anchor="middle">🙏</text>
+      </g>
+    </g>
+    <g id="L-front"></g>
+  </svg>
+</div>
+<div id="flash"></div>
 
 <section id="letter" aria-live="polite">
   <div class="env">
-    <div class="flap"></div>
     <div class="paper">
       <p>Gửi Như Ý ✉️</p>
       <p>Nam Phong biết sai rồi, Như Ý đừng giận Nam Phong nữa nha 🥺</p>
       <p>Nếu Như Ý hết giận rồi thì bấm vào link này và gửi Nam Phong một icon bất kì nha 🥰</p>
       <a href="https://www.facebook.com/tran.nam.phong.558266" target="_blank" rel="noopener noreferrer">Gửi icon cho Nam Phong</a>
     </div>
-    <div class="front"></div>
+    <svg class="pocket" viewBox="0 0 100 56" preserveAspectRatio="none"><path d="M0 0L50 34L100 0V56H0Z" fill="#dcdad5"/></svg>
+    <svg class="flap" viewBox="0 0 100 56" preserveAspectRatio="none"><path d="M0 0H100L50 34Z" fill="#d6d3ce"/><path d="M0 0L50 34L100 0" fill="none" stroke="#555" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
   </div>
-  <!-- chảo đang nấu: trứng ốp la lật lên lật xuống -->
-  <svg class="cook" viewBox="0 0 160 110" aria-hidden="true">
-    <path class="steam" d="M52 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-    <path class="steam" d="M72 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-    <path class="steam" d="M92 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
-    <g class="flame"><path d="M50 108c-8-6-4-14 0-18 0 6 6 6 4 12 0 3-2 5-4 6z" fill="#ff8c42"/><path d="M70 108c-9-7-4-16 0-20 0 7 7 7 4 14-1 3-2 5-4 6z" fill="#ffb703"/><path d="M90 108c-8-6-4-14 0-18 0 6 6 6 4 12 0 3-2 5-4 6z" fill="#ff8c42"/></g>
-    <g class="pan">
-      <rect x="116" y="74" width="40" height="8" rx="4" fill="#8b5a2b"/>
-      <ellipse cx="70" cy="80" rx="50" ry="12" fill="#555"/>
-      <ellipse cx="70" cy="77" rx="44" ry="8" fill="#777"/>
-    </g>
-    <g class="egg">
-      <ellipse cx="70" cy="72" rx="22" ry="9" fill="#fff" stroke="#eee"/>
-      <circle cx="70" cy="71" r="6" fill="#ffb703"/>
-    </g>
-  </svg>
 </section>
 
 <script>
 (() => {
   const $ = s => document.querySelector(s);
+
+  // ---------- chỉ mở 1 lần ----------
+  // shortcut: khoá theo trình duyệt (localStorage) + mã trong #; trang tĩnh nên không chặn được người nhận link gốc mở trên máy khác — muốn chặn tuyệt đối phải có server
+  const KEY = 'us6_Yri7gho', FLAG = 'nhuy-da-mo';
+  const store = (s, k, v) => { try { return v === undefined ? s.getItem(k) : s.setItem(k, v); } catch (_) { return null; } };
+  const okKey = location.hash.slice(1) === KEY || store(sessionStorage, FLAG) === 'key';   // sessionStorage: lỡ tải lại giữa chừng vẫn xem tiếp được
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // xoá mã khỏi thanh địa chỉ: copy link gửi đi sẽ không mở được
+  if (store(localStorage, FLAG) || !okKey) {
+    document.body.innerHTML = '<div class="locked">🙈<p>Thư này chỉ mở được 1 lần thôi nha</p></div>';
+    return;
+  }
+  store(sessionStorage, FLAG, 'key');
+
   const loading = $('#loading'), home = $('#home'), guess = $('#guess'), yes = $('#yes'), bike = $('.bike');
 
   // GSAP không tải được thì vẫn vào được trang, chỉ mất hiệu ứng
   if (!window.gsap) { loading.remove(); return; }
 
   // ---------- loading mặt buồn ----------
-  const loops = [
+  const loadLoops = [
     gsap.to('.face', { rotation: -6, y: 4, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
     gsap.to('.eye', { scaleY: .1, duration: .08, yoyo: true, repeat: -1, repeatDelay: 2.6 }),
     gsap.fromTo('.tear', { y: 0, opacity: 0 }, { keyframes: [{ opacity: 1, duration: .25 }, { y: 46, opacity: 0, duration: 1.1, ease: 'power2.in' }], repeat: -1 }),
   ];
-  // chữ tiêu đề tách theo từ để bay vào lần lượt
   const h1 = $('h1');
   h1.innerHTML = h1.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
   gsap.set(home, { autoAlpha: 0 });
@@ -128,14 +166,13 @@
   gsap.timeline()
     .to('.bar div', { scaleX: 1, duration: 2.6, ease: 'power1.inOut' })
     .to('.face', { scale: 0, rotation: 20, duration: .4, ease: 'back.in(2)' })
-    .to(loading, { autoAlpha: 0, duration: .35, onComplete: () => { loops.forEach(t => t.kill()); loading.remove(); } }, '<.2')
+    .to(loading, { autoAlpha: 0, duration: .35, onComplete: () => { loadLoops.forEach(t => t.kill()); loading.remove(); } }, '<.2')
     .set(home, { autoAlpha: 1 })
     .from('.cat', { scale: 0, rotation: -25, duration: .8, ease: 'back.out(1.8)' })
     .from('h1 span', { y: 30, autoAlpha: 0, duration: .45, stagger: .06, ease: 'back.out(2)' }, '-=.4')
     .from('.btns button', { scale: 0, duration: .5, stagger: .12, ease: 'elastic.out(1, .5)' }, '-=.2')
     .add(() => { gsap.to('.cat', { y: -8, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' }); startBike(); });
 
-  // ---------- xe đạp ----------
   function startBike() {
     gsap.to('.bike .wheel', { rotation: 360, transformOrigin: '50% 50%', duration: .7, repeat: -1, ease: 'none' });
     gsap.to('.bike .basket', { y: -4, duration: .25, yoyo: true, repeat: -1, ease: 'sine.inOut' });
@@ -149,22 +186,19 @@
   const PAD = 28;    // đủ chỗ cho nút lắc nghiêng không lố mép
   let tx = 0, ty = 0, ys = 1;   // vị trí đích của nút xám, độ to đích của nút hồng
 
-  // khoảng cách từ điểm (x,y) tới hình chữ nhật r (0 nếu ở trong)
   const dist = (x, y, r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
   const overlap = (a, b) => !(a.right + 12 < b.left || a.left - 12 > b.right || a.bottom + 12 < b.top || a.top - 12 > b.bottom);
-  // khung nút hồng ở độ to đích (không phải độ to đang tween dở)
   const yesRect = () => {
     const r = yes.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
     const w = yes.offsetWidth * ys / 2, h = yes.offsetHeight * ys / 2;
     return { left: cx - w, right: cx + w, top: cy - h, bottom: cy + h };
   };
 
-  // mỗi lần bị "bắt hụt": đổi câu trêu, nút hồng to dần, rung máy (Android)
   const TEASE = ['Hụt rồi 😝', 'Không bấm được đâu', 'Bấm nút hồng đi mà 🥺', 'Chạy nè 🏃', 'Thôi mà 😭', 'Năn nỉ đó 🙏', 'Nút kia kìa 👉', 'Mệt quá à 😮‍💨'];
   let n = 0, last = 0;
   function tease() {
     const now = Date.now();
-    if (now - last < 500) return;   // rê chuột liên tục thì không đổi chữ quá nhanh
+    if (now - last < 500) return;
     last = now;
     guess.textContent = TEASE[n++ % TEASE.length];
     ys = Math.min(1 + n * 0.1, 1.8);
@@ -176,7 +210,7 @@
   function flee(x, y) {
     tease();
     const r = guess.getBoundingClientRect();
-    if (!guess.classList.contains('fly')) {        // lần đầu: tách khỏi hàng nút, giữ nguyên chỗ
+    if (!guess.classList.contains('fly')) {
       guess.classList.add('fly');
       tx = r.left; ty = r.top; gsap.set(guess, { left: tx, top: ty, scale: 1 });
     }
@@ -199,56 +233,301 @@
     }
   }
 
-  // né theo cả vị trí đích lẫn vị trí đang bay dở
   const target = () => guess.classList.contains('fly')
     ? { left: tx, top: ty, right: tx + guess.offsetWidth, bottom: ty + guess.offsetHeight }
     : guess.getBoundingClientRect();
   const near = (x, y) => Math.min(dist(x, y, target()), dist(x, y, guess.getBoundingClientRect())) < SAFE;
 
   document.addEventListener('pointermove', e => { if (near(e.clientX, e.clientY)) flee(e.clientX, e.clientY); }, { passive: true });
-  // chạm/nhấn trực tiếp (điện thoại, chuột nhảy cóc): chặn rồi né
   const block = e => { e.preventDefault(); e.stopPropagation(); const p = e.touches ? e.touches[0] : e; flee(p.clientX ?? innerWidth / 2, p.clientY ?? innerHeight / 2); };
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'contextmenu'].forEach(t => guess.addEventListener(t, block, { passive: false }));
   document.addEventListener('touchstart', e => { const t = e.touches[0]; if (near(t.clientX, t.clientY)) flee(t.clientX, t.clientY); }, { passive: true });
   guess.addEventListener('focus', () => { guess.blur(); flee(innerWidth / 2, innerHeight / 2); });
   addEventListener('resize', () => { if (guess.classList.contains('fly')) flee(-999, -999); });
-
   yes.addEventListener('pointerenter', () => gsap.to(yes, { scale: ys * 1.08, duration: .2 }));
   yes.addEventListener('pointerleave', () => gsap.to(yes, { scale: ys, duration: .2 }));
 
-  // ---------- bức thư ----------
-  yes.addEventListener('click', () => {
-    gsap.killTweensOf([bike, '.bike .wheel', '.bike .basket', '.cat']);
-    home.style.display = 'none';
-    const L = $('#letter');
-    L.style.display = 'flex';
-    gsap.timeline()
-      .from('.env', { y: 120, autoAlpha: 0, duration: .7, ease: 'back.out(1.6)' })
-      .from('.cook', { scale: 0, autoAlpha: 0, duration: .5, ease: 'back.out(2)' }, '-=.3')
-      .to('.flap', { rotationX: 180, duration: .6, ease: 'power2.inOut' })
-      .set('.flap', { zIndex: 1 }, '-=.3')
-      .set('.paper', { zIndex: 5 })
-      .to('.paper', { y: -130, height: 340, duration: .9, ease: 'back.out(1.2)' })
-      .from('.paper > *', { y: 16, autoAlpha: 0, stagger: .15, duration: .4 }, '-=.4')
-      .to('.paper a', { scale: 1.06, duration: .6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  // ---------- vẽ thế giới (gọi khi bấm "Rồi nha") ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const TAU = Math.PI * 2, SKIN = '#f6d2b8';
+  const loops = [];   // mọi tween lặp của thế giới, dừng hết khi tới bức thư
+  const loop = t => (loops.push(t), t);
 
-    // chảo: trứng lật, khói bốc, lửa nhảy
-    gsap.timeline({ repeat: -1, repeatDelay: .5, delay: .8 })
-      .to('.cook .egg', { y: -46, rotation: 180, transformOrigin: '50% 50%', duration: .45, ease: 'power2.out' })
-      .to('.cook .egg', { y: 0, rotation: 360, duration: .45, ease: 'power2.in' })
-      .to('.cook .pan', { y: 3, duration: .08, yoyo: true, repeat: 1 })
-      .set('.cook .egg', { rotation: 0 });
-    gsap.fromTo('.cook .steam', { y: 6, autoAlpha: 0 }, { keyframes: [{ y: -6, autoAlpha: .9, duration: .8 }, { y: -18, autoAlpha: 0, duration: .8 }], stagger: { each: .5, repeat: -1 } });
-    gsap.to('.cook .flame path', { scaleY: .7, transformOrigin: '50% 100%', duration: .15, yoyo: true, repeat: -1, stagger: .07 });
+  // người: đứng ở (x, y) = chân; s = tỉ lệ (trẻ con nhỏ hơn)
+  function person(p, x, y, shirt, s = 1, hair = '#3b2a20') {
+    const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, p);
+    const ln = (x1, y1, x2, y2, w = 3.5, c = '#555') => el('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w, 'stroke-linecap': 'round' }, g);
+    const legL = ln(-3, -14, -5, 0), legR = ln(3, -14, 5, 0);
+    el('rect', { x: -7, y: -32, width: 14, height: 20, rx: 6, fill: shirt }, g);
+    const armL = ln(-6, -28, -12, -16, 3, SKIN), armR = ln(6, -28, 12, -16, 3, SKIN);
+    el('circle', { cx: 0, cy: -40, r: 8, fill: SKIN }, g);
+    el('path', { d: 'M-8.5 -41a8.5 8.5 0 0 1 17 0q-8.5-5-17 0z', fill: hair }, g);
+    el('circle', { cx: -2.8, cy: -40, r: 1, fill: '#333' }, g); el('circle', { cx: 2.8, cy: -40, r: 1, fill: '#333' }, g);
+    return { g, legL, legR, armL, armR };
+  }
+  const walk = (pp, d = .35) => {
+    loop(gsap.fromTo(pp.legL, { rotation: -18 }, { rotation: 18, svgOrigin: '-3 -14', duration: d, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    loop(gsap.fromTo(pp.legR, { rotation: 18 }, { rotation: -18, svgOrigin: '3 -14', duration: d, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  };
 
-    for (let i = 0; i < 12; i++) {
-      const h = document.createElement('span');
-      h.className = 'heart'; h.textContent = ['🥺', '😢', '😔', '🙏'][i % 4];
-      h.style.left = Math.random() * 100 + 'vw';
-      document.body.appendChild(h);
-      gsap.to(h, { y: -innerHeight - 60, x: gsap.utils.random(-60, 60), rotation: gsap.utils.random(-90, 90), autoAlpha: 0,
-        duration: gsap.utils.random(3, 5), delay: i * .25, ease: 'power1.out', onComplete: () => h.remove() });
+  function tree(p, x, s, c1 = '#5cb85c', c2 = '#4caf50') {
+    const g = el('g', { transform: `translate(${x} 700) scale(${s})` }, p);
+    el('rect', { x: -7, y: -70, width: 14, height: 70, fill: '#8b5a2b' }, g);
+    const c = el('g', {}, g);
+    el('circle', { cx: 0, cy: -95, r: 38, fill: c1 }, c);
+    el('circle', { cx: -28, cy: -72, r: 26, fill: c2 }, c);
+    el('circle', { cx: 28, cy: -72, r: 26, fill: c2 }, c);
+    el('circle', { cx: -10, cy: -108, r: 10, fill: '#7ccf6e', opacity: .7 }, c);
+    loop(gsap.to(c, { rotation: gsap.utils.random(2, 4), svgOrigin: '0 -40', duration: gsap.utils.random(1.4, 2.2), yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  }
+
+  function cyclist(p, y, shirt, frame, dur, dir) {
+    const g = el('g', { transform: `translate(0 ${y})` }, p);
+    const b = el('g', { transform: dir < 0 ? 'scale(-1 1)' : '' }, g);
+    const wheels = [-20, 20].map(cx => {
+      const w = el('g', {}, b);
+      el('circle', { cx, cy: 0, r: 12, fill: 'none', stroke: '#555', 'stroke-width': 3 }, w);
+      el('path', { d: `M${cx} -12v24M${cx - 12} 0h24`, stroke: '#bbb', 'stroke-width': 1.2 }, w);
+      return w;
+    });
+    el('path', { d: 'M-20 0L0 0L-6 -18ZM-6 -18L16 -17M0 0L16 -17L20 0M16 -17L14 -26h7', fill: 'none', stroke: frame, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, b);
+    el('rect', { x: -12, y: -23, width: 12, height: 4, rx: 2, fill: '#444' }, b);
+    el('line', { x1: -4, y1: -22, x2: 2, y2: -4, stroke: '#555', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, b);
+    el('rect', { x: -10, y: -44, width: 13, height: 22, rx: 6, fill: shirt, transform: 'rotate(18 -4 -22)' }, b);
+    el('line', { x1: 0, y1: -38, x2: 17, y2: -27, stroke: SKIN, 'stroke-width': 3, 'stroke-linecap': 'round' }, b);
+    el('circle', { cx: 4, cy: -51, r: 8, fill: SKIN }, b);
+    el('path', { d: 'M-4.5 -52a8.5 8.5 0 0 1 17 0q-8.5-5-17 0z', fill: '#3b2a20' }, b);
+    loop(gsap.to(wheels, { rotation: 360, transformOrigin: '50% 50%', duration: .7, repeat: -1, ease: 'none' }));
+    const from = dir > 0 ? -300 : 1900, to = dir > 0 ? 1900 : -300;
+    loop(gsap.fromTo(g, { x: from }, { x: to, duration: dur, repeat: -1, ease: 'none' })).progress(Math.random());
+  }
+
+  function ferrisWheel(p) {
+    const CX = 800, CY = 360, R = 210, P = (r, a) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+    // chân đỡ chữ A (sau + trước), giằng ngang, sàn, cầu thang, quầy vé
+    const legs = el('g', {}, p);
+    const legX = (y, w) => w * (y - CY) / (700 - CY);
+    for (const [w, c, sw] of [[90, '#ffb3c6', 7], [125, '#ff5d8f', 10]]) {
+      el('path', { d: `M${CX} ${CY}L${CX - w} 700M${CX} ${CY}L${CX + w} 700`, stroke: c, 'stroke-width': sw, 'stroke-linecap': 'round' }, legs);
+      for (const y of [470, 560, 640]) {
+        const d = legX(y, w);
+        el('line', { x1: CX - d, y1: y, x2: CX + d, y2: y, stroke: c, 'stroke-width': sw * .45 }, legs);
+      }
+      for (const [y1, y2] of [[470, 560], [560, 640]]) {
+        const a = legX(y1, w), b = legX(y2, w);
+        el('path', { d: `M${CX - a} ${y1}L${CX + b} ${y2}M${CX + a} ${y1}L${CX - b} ${y2}`, stroke: c, 'stroke-width': sw * .3 }, legs);
+      }
     }
+    el('rect', { x: 650, y: 688, width: 300, height: 14, rx: 3, fill: '#ffb3c6' }, legs);
+    for (let i = 0; i < 4; i++) el('rect', { x: 950 + i * 8, y: 690 + i * 3, width: 10, height: 12 - i * 3, fill: '#ffc8dd' }, legs);
+    const tb = el('g', {}, legs);
+    el('rect', { x: 985, y: 640, width: 54, height: 60, rx: 4, fill: '#ffe5ec', stroke: '#ff8fab', 'stroke-width': 2 }, tb);
+    el('path', { d: 'M979 642L1012 620L1045 642Z', fill: '#ff5d8f' }, tb);
+    el('rect', { x: 995, y: 652, width: 34, height: 18, rx: 3, fill: '#fff', stroke: '#ffb3c6' }, tb);
+    el('text', { x: 1012, y: 688, 'font-size': 9, 'font-weight': 700, fill: '#ff5d8f', 'text-anchor': 'middle', 'font-family': 'sans-serif' }, tb).textContent = 'TICKET';
+
+    const fw = el('g', {}, p);
+    // giàn tam giác giữa 2 vành
+    const pts = [];
+    for (let i = 0; i <= 120; i++) pts.push(P(i % 2 ? R : R - 16, i / 120 * TAU).map(v => v.toFixed(1)).join(','));
+    el('polyline', { points: pts.join(' '), fill: 'none', stroke: '#ff8fab', 'stroke-width': 1.8 }, fw);
+    for (const [r, c, w] of [[R, '#ff5d8f', 6], [R - 16, '#ff5d8f', 4], [120, '#ff8fab', 3], [62, '#ffb3c6', 3]])
+      el('circle', { cx: CX, cy: CY, r, fill: 'none', stroke: c, 'stroke-width': w }, fw);
+    // nan hoa + dây giằng chéo
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * TAU, b = (i + 1) / 24 * TAU, [x1, y1] = P(24, a), [x2, y2] = P(R - 16, a);
+      el('line', { x1, y1, x2, y2, stroke: '#ffc2d1', 'stroke-width': i % 2 ? 1.4 : 3 }, fw);
+      const [c1, d1] = P(62, a), [c2, d2] = P(120, b), [e1, f1] = P(120, a), [e2, f2] = P(R - 16, b);
+      el('path', { d: `M${c1} ${d1}L${c2} ${d2}M${e1} ${f1}L${e2} ${f2}`, stroke: '#ffd6e0', 'stroke-width': 1 }, fw);
+    }
+    // đèn quanh vành
+    const lights = el('g', {}, fw);
+    for (let i = 0; i < 60; i++) { const [x, y] = P(R - 8, i / 60 * TAU); el('circle', { cx: x, cy: y, r: 3, fill: '#fff3b0', stroke: '#ffb703', 'stroke-width': .8 }, lights); }
+    // trục giữa
+    el('circle', { cx: CX, cy: CY, r: 40, fill: 'url(#glow)' }, fw);
+    el('circle', { cx: CX, cy: CY, r: 30, fill: '#ff5d8f' }, fw);
+    el('circle', { cx: CX, cy: CY, r: 22, fill: '#ffc2d1' }, fw);
+    for (let i = 0; i < 10; i++) { const [x, y] = P(26, i / 10 * TAU); el('circle', { cx: x, cy: y, r: 2.2, fill: '#fff' }, fw); }
+    el('circle', { cx: CX, cy: CY, r: 10, fill: '#fff' }, fw);
+    el('circle', { cx: CX, cy: CY, r: 4, fill: '#ff5d8f' }, fw);
+    // 16 cabin, quay ngược chiều để luôn treo thẳng
+    const COLORS = ['#ff8fab', '#ffb3c6', '#ff5d8f', '#ffc8dd'], DUR = 24;
+    for (let i = 0; i < 16; i++) {
+      const [px, py] = P(R, i / 16 * TAU), c = COLORS[i % 4], g = el('g', {}, fw);
+      el('line', { x1: px, y1: py, x2: px, y2: py + 13, stroke: '#a0a0a0', 'stroke-width': 2 }, g);
+      el('circle', { cx: px, cy: py, r: 3, fill: '#ff5d8f' }, g);
+      el('path', { d: `M${px - 19} ${py + 17}q19-12 38 0z`, fill: '#ff5d8f' }, g);
+      el('rect', { x: px - 17, y: py + 15, width: 34, height: 28, rx: 8, fill: c, stroke: '#fff', 'stroke-width': 1 }, g);
+      el('rect', { x: px - 12, y: py + 20, width: 24, height: 11, rx: 3, fill: '#fff', opacity: .92 }, g);
+      el('line', { x1: px, y1: py + 20, x2: px, y2: py + 31, stroke: c, 'stroke-width': 1.5 }, g);
+      if (i % 2) { el('circle', { cx: px - 6, cy: py + 28, r: 4, fill: SKIN }, g); el('circle', { cx: px + 6, cy: py + 28, r: 4, fill: SKIN }, g); }
+      el('rect', { x: px - 17, y: py + 36, width: 34, height: 3, fill: '#fff', opacity: .6 }, g);
+      loop(gsap.to(g, { rotation: -360, svgOrigin: `${px} ${py}`, duration: DUR, repeat: -1, ease: 'none' }));
+    }
+    loop(gsap.to(fw, { rotation: 360, svgOrigin: `${CX} ${CY}`, duration: DUR, repeat: -1, ease: 'none' }));
+    loop(gsap.to(lights.children, { opacity: .25, duration: .35, stagger: { each: .04, repeat: -1, yoyo: true } }));
+  }
+
+  function buildWorld() {
+    const back = $('#L-back'), mid = $('#L-mid'), front = $('#L-front');
+    // đồi xa + mây
+    el('ellipse', { cx: 250, cy: 705, rx: 600, ry: 95, fill: '#d4f1c1' }, back);
+    el('ellipse', { cx: 1350, cy: 705, rx: 700, ry: 120, fill: '#cdeeb8' }, back);
+    for (const [x, y, s] of [[150, 120, 1.2], [520, 60, .9], [1150, 90, 1.1], [1500, 160, .8], [-200, 200, 1], [320, -260, 1.5], [900, -130, 1.3], [1420, -380, 1.6], [-120, -430, 1.4], [1800, -60, 1.1], [650, -520, 1.7]]) {
+      const c = el('g', { transform: `translate(${x} ${y}) scale(${s})`, fill: '#fff' }, back);
+      el('ellipse', { cx: 0, cy: 0, rx: 46, ry: 18 }, c); el('ellipse', { cx: 26, cy: -12, rx: 30, ry: 18 }, c); el('ellipse', { cx: -22, cy: -6, rx: 22, ry: 14 }, c);
+      loop(gsap.to(c, { x: '+=40', duration: gsap.utils.random(5, 8), yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }
+    // khinh khí cầu + chim cho bầu trời (lúc camera ra xa, nhất là màn dọc)
+    for (const [x, y, sc, c1, c2] of [[480, -160, 1.4, '#ff8fab', '#fff'], [1180, -430, 1.8, '#ffc8dd', '#ff5d8f'], [150, -640, 1.2, '#c77dff', '#fff'], [1520, -90, 1, '#ffd166', '#ff8fab'], [820, -760, 1.5, '#6cc4ff', '#fff']]) {
+      const hb = el('g', { transform: `translate(${x} ${y}) scale(${sc})` }, back);
+      el('path', { d: 'M0 30C-40 0-38-52 0-52S40 0 0 30Z', fill: c1 }, hb);
+      el('path', { d: 'M0 30C-14 0-14-52 0-52S14 0 0 30Z', fill: c2, opacity: .85 }, hb);
+      el('path', { d: 'M-8 27L-7 44M8 27L7 44', stroke: '#8b5a2b', 'stroke-width': 1.5 }, hb);
+      el('rect', { x: -8, y: 44, width: 16, height: 11, rx: 2, fill: '#a86b32' }, hb);
+      loop(gsap.to(hb, { y: '-=30', x: '+=15', duration: gsap.utils.random(4, 7), yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }
+    for (let i = 0; i < 6; i++) {
+      const bd = el('path', { d: 'M-8 0Q-4-6 0 0Q4-6 8 0', fill: 'none', stroke: '#b07a8c', 'stroke-width': 2, 'stroke-linecap': 'round' }, back);
+      gsap.set(bd, { x: gsap.utils.random(-200, 1800), y: gsap.utils.random(-500, 250) });
+      loop(gsap.to(bd, { x: '+=300', duration: gsap.utils.random(10, 16), repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+      loop(gsap.to(bd, { scaleY: .3, duration: .25, repeat: -1, yoyo: true }));
+    }
+
+    // công viên (trái): cây, hồ, vịt, ghế, đèn, hoa, đôi bạn đi dạo
+    for (const [x, s] of [[-150, 1.3], [40, 1.1], [180, 1.4], [470, 1.2], [600, 1], [1660, 1.3], [1800, 1.1], [2000, 1.4]]) tree(mid, x, s);
+    el('ellipse', { cx: 330, cy: 742, rx: 115, ry: 24, fill: '#a8dcf0' }, mid);
+    for (const d of [0, 1.2]) {
+      const r = el('ellipse', { cx: 330, cy: 742, rx: 30, ry: 6, fill: 'none', stroke: '#fff', 'stroke-width': 1.5 }, mid);
+      loop(gsap.fromTo(r, { scale: .3, opacity: .9, transformOrigin: '50% 50%' }, { scale: 2.6, opacity: 0, duration: 2.4, delay: d, repeat: -1, ease: 'power1.out' }));
+    }
+    for (const [x, dx] of [[290, 1], [370, -1]]) {
+      const dk = el('g', { transform: `translate(${x} 740)` }, mid);
+      el('ellipse', { cx: 0, cy: 0, rx: 9, ry: 6, fill: '#fff' }, dk);
+      el('circle', { cx: 7 * dx, cy: -6, r: 4.5, fill: '#fff' }, dk);
+      el('path', { d: `M${10 * dx} -6l${4 * dx} 1l${-4 * dx} 1z`, fill: '#ffb703' }, dk);
+      loop(gsap.to(dk, { y: '+=2', x: `+=${12 * dx}`, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }
+    const bench = el('g', { fill: '#a86b32' }, mid);
+    el('rect', { x: 500, y: 668, width: 70, height: 6, rx: 2 }, bench); el('rect', { x: 500, y: 682, width: 70, height: 7, rx: 2 }, bench);
+    el('rect', { x: 506, y: 689, width: 5, height: 12 }, bench); el('rect', { x: 559, y: 689, width: 5, height: 12 }, bench);
+    for (const x of [130, 640, 1065]) {
+      el('line', { x1: x, y1: 700, x2: x, y2: 615, stroke: '#666', 'stroke-width': 4 }, mid);
+      el('circle', { cx: x, cy: 612, r: 22, fill: 'url(#glow)' }, mid);
+      el('circle', { cx: x, cy: 612, r: 7, fill: '#fff3b0', stroke: '#666', 'stroke-width': 2 }, mid);
+    }
+    const flowers = ['#ff8fab', '#ffd166', '#c77dff', '#fff'];
+    for (let i = 0; i < 60; i++) el('circle', { cx: gsap.utils.random(-300, 1900), cy: gsap.utils.random(708, 766), r: gsap.utils.random(2, 3.5), fill: flowers[i % 4] }, mid);
+    const pair = el('g', {}, mid);
+    const pA = person(pair, 200, 702, '#6cc4ff'), pB = person(pair, 222, 702, '#ffb3c6', .95, '#5a3a2a');
+    walk(pA); walk(pB);
+    loop(gsap.to(pair, { x: 90, duration: 7, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    person(mid, 545, 702, '#c77dff');   // người đứng cạnh ghế
+
+    // xếp hàng mua vé vòng quay
+    person(mid, 960, 702, '#7cc96b'); person(mid, 935, 702, '#ffd166', .75);
+
+    // khu vui chơi (phải): xích đu, chơi bóng, bán bóng bay
+    const sw = el('g', {}, mid);
+    el('path', { d: 'M1090 700L1110 600L1130 700M1210 700L1230 600L1250 700M1110 600H1230', stroke: '#ff8fab', 'stroke-width': 6, fill: 'none', 'stroke-linejoin': 'round' }, sw);
+    for (const [sx, sh] of [[1150, '#ffd166'], [1192, '#6cc4ff']]) {
+      const s = el('g', {}, sw);
+      el('path', { d: `M${sx - 9} 600L${sx - 9} 672M${sx + 9} 600L${sx + 9} 672`, stroke: '#888', 'stroke-width': 1.6 }, s);
+      el('rect', { x: sx - 12, y: 670, width: 24, height: 5, rx: 2, fill: '#a86b32' }, s);
+      person(s, sx, 684, sh, .7);
+      loop(gsap.fromTo(s, { rotation: -22 }, { rotation: 22, svgOrigin: `${sx} 600`, duration: 1.1 + (sx % 3) * .1, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }
+    const k1 = person(mid, 1270, 766, '#ff6b6b', .75), k2 = person(mid, 1350, 766, '#7cc96b', .75);
+    const ball = el('circle', { cx: 1282, cy: 735, r: 7, fill: '#ff5d8f', stroke: '#fff', 'stroke-width': 2 }, mid);
+    loop(gsap.timeline({ repeat: -1, yoyo: true })
+      .to(ball, { attr: { cx: 1338 }, duration: 1, ease: 'none' })
+      .to(ball, { attr: { cy: 690 }, duration: .5, ease: 'power1.out', yoyo: true, repeat: 1 }, 0));
+    loop(gsap.to(k1.armR, { rotation: -50, svgOrigin: '6 -28', duration: .5, yoyo: true, repeat: -1 }));
+    loop(gsap.to(k2.armL, { rotation: 50, svgOrigin: '-6 -28', duration: .5, yoyo: true, repeat: -1 }));
+    const seller = person(mid, 1420, 702, '#ffd166');
+    const bal = el('g', {}, mid);
+    for (const [bx, by, c] of [[1400, 590, '#ff6b6b'], [1420, 575, '#6cc4ff'], [1440, 592, '#c77dff'], [1410, 612, '#ffd166'], [1435, 615, '#ff8fab']]) {
+      const b = el('g', {}, bal);
+      el('path', { d: `M1432 686Q${bx} ${by + 50} ${bx} ${by + 14}`, stroke: '#999', fill: 'none' }, b);
+      el('ellipse', { cx: bx, cy: by, rx: 11, ry: 14, fill: c }, b);
+      el('ellipse', { cx: bx - 4, cy: by - 5, rx: 3, ry: 4, fill: '#fff', opacity: .5 }, b);
+      loop(gsap.to(b, { y: -8, rotation: gsap.utils.random(-6, 6), svgOrigin: '1432 686', duration: gsap.utils.random(1.2, 2), yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    }
+    person(mid, 1610, 702, '#6cc4ff');   // người chờ chụp photobooth
+
+    ferrisWheel(mid);
+
+    // người đạp xe trên đường (lớp trước)
+    cyclist(front, 801, '#ff6b6b', '#6c8ebf', 16, 1);
+    cyclist(front, 801, '#7cc96b', '#ff8fab', 20, -1);
+    cyclist(front, 801, '#ffd166', '#c77dff', 13, 1);
+
+    loop(gsap.to('#world .bulbs circle', { opacity: .2, duration: .3, yoyo: true, repeat: -1, stagger: .15 }));
+    loop(gsap.to('#world .curtain', { skewX: 2, transformOrigin: '50% 0%', duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  }
+
+  // camera: khung (cx, cy, rộng, cao) cần thấy trọn → viewBox đúng tỉ lệ màn hình
+  const cam = (cx, cy, bw, bh) => {
+    const a = innerWidth / innerHeight;
+    if (a < 1) bw *= .6;   // màn dọc: chấp nhận cắt 2 bên cho mọi thứ to hơn
+    let w = bw, h = bw / a;
+    if (h < bh) { h = bh; w = bh * a; }
+    cy = Math.min(cy, 900 - h / 2);   // dưới đường đi chỉ toàn cỏ: không cho camera nhìn quá đáy này
+    return `${cx - w / 2} ${cy - h / 2} ${w} ${h}`;
+  };
+
+  // ---------- bấm "Rồi nha": vòng quay → zoom out → photobooth → bức thư ----------
+  let started = false;
+  yes.addEventListener('click', () => {
+    if (started) return; started = true;
+    buildWorld();
+    const world = $('#world'), journey = $('#journey'), flash = $('#flash'), L = $('#letter'), env = $('.env');
+    world.setAttribute('viewBox', cam(800, 360, 190, 190));   // bắt đầu: sát trục vòng quay
+    const snap = () => gsap.timeline().to(flash, { opacity: .9, duration: .06 }).to(flash, { opacity: 0, duration: .3 });
+
+    gsap.timeline()
+      .to([home, bike], { autoAlpha: 0, duration: .5 })
+      .add(() => { gsap.killTweensOf(['.cat', bike, '.bike .wheel', '.bike .basket']); bike.remove(); })
+      .set(journey, { display: 'block' })
+      .from(journey, { autoAlpha: 0, duration: .8 })
+      // camera lùi dần ra xa
+      .to(world, { attr: { viewBox: cam(800, 380, 520, 520) }, duration: 2.6, ease: 'power2.inOut' }, '+=1')
+      .to(world, { attr: { viewBox: cam(820, 560, 1000, 560) }, duration: 2.6, ease: 'power2.inOut' }, '+=.6')
+      .to(world, { attr: { viewBox: cam(830, 560, 1750, 820) }, duration: 2.8, ease: 'power2.inOut' }, '+=1')
+      // lướt tới photobooth, chụp 3 tấm, in ảnh
+      .to(world, { attr: { viewBox: cam(1535, 610, 300, 300) }, duration: 2.2, ease: 'power3.inOut' }, '+=1.4')
+      .to('#world .lens', { attr: { r: 6 }, duration: .15, yoyo: true, repeat: 5 }, '+=.3')
+      .add(snap(), '<').add(snap(), '<.6').add(snap(), '<.6')
+      .to('#stripClip rect', { attr: { height: 92 }, duration: 1.6, ease: 'power1.inOut' }, '+=.2')
+      // trắng xoá → phong thư hiện lên từ từ
+      .to(flash, { opacity: 1, duration: .9 }, '+=1')
+      .add(() => loops.forEach(t => t.kill()))
+      .set(journey, { display: 'none' })
+      .set(L, { display: 'flex' })
+      .to(flash, { opacity: 0, duration: 1.6, ease: 'power1.inOut' })
+      .from(env, { y: 40, autoAlpha: 0, duration: 2, ease: 'power2.out' }, '<')
+      // mở nắp
+      .to('.flap', { rotationX: 180, duration: 1.2, ease: 'power2.inOut' }, '+=.4')
+      .set('.flap', { zIndex: 1 }, '-=.6')
+      // rút thư ra từ từ (còn nằm sau túi phong bì)
+      .to('.paper', { y: () => -env.offsetHeight * .95, duration: 2.4, ease: 'power1.inOut' }, '+=.2')
+      // đưa thư ra trước, mở rộng
+      .set('.paper', { zIndex: 5 })
+      .to('.paper', { y: () => -env.offsetHeight * .55, height: 350, duration: 1.4, ease: 'power2.out' })
+      .from('.paper > *', { y: 14, autoAlpha: 0, stagger: .35, duration: .7 }, '-=.6')
+      .add(() => {
+        store(localStorage, FLAG, '1');   // đã đọc hết thư: khoá máy này
+        gsap.to('.paper a', { scale: 1.06, duration: .6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        for (let i = 0; i < 12; i++) {
+          const h = document.createElement('span');
+          h.className = 'heart'; h.textContent = ['🥺', '😢', '😔', '🙏'][i % 4];
+          h.style.left = Math.random() * 100 + 'vw';
+          document.body.appendChild(h);
+          gsap.to(h, { y: -innerHeight - 60, x: gsap.utils.random(-60, 60), rotation: gsap.utils.random(-90, 90), autoAlpha: 0,
+            duration: gsap.utils.random(3, 5), delay: i * .25, ease: 'power1.out', onComplete: () => h.remove() });
+        }
+      });
   });
 
   // rào chống share/copy: chặn chuột phải, copy, kéo ảnh, phím tắt lưu/xem nguồn
@@ -257,7 +536,6 @@
     const k = e.key.toLowerCase();
     if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(k)) || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k))) e.preventDefault();
   });
-  // không cho nhúng vào trang khác (iframe)
   try { if (top !== self) top.location = self.location; } catch (_) {}
 })();
 </script>
