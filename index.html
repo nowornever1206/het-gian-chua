@@ -70,10 +70,10 @@
   <svg class="bike" viewBox="0 0 140 90" aria-hidden="true">
     <g class="wheel"><circle cx="30" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M30 45v40M10 65h40M16 51l28 28M44 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="30" cy="65" r="3" fill="#555"/></g>
     <g class="wheel"><circle cx="110" cy="65" r="20" fill="none" stroke="#555" stroke-width="5"/><path d="M110 45v40M90 65h40M96 51l28 28M124 51l-28 28" stroke="#bbb" stroke-width="1.5"/><circle cx="110" cy="65" r="3" fill="#555"/></g>
-    <path d="M30 65L65 65L55 35ZM55 35L95 37M65 65L95 37L110 65M95 37L92 22H104" fill="none" stroke="#ff6b9a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M30 65L65 65L55 35ZM55 35L95 37M65 65L95 37L110 65M95 37L92 22H104" fill="none" stroke="#6c8ebf" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
     <rect x="45" y="27" width="20" height="6" rx="3" fill="#555"/>
     <path d="M100 26h30l-4 18h-22z" fill="#f4c27a" stroke="#d9a25a" stroke-width="2"/>
-    <text class="basket" x="106" y="32" font-size="16">💖</text>
+    <text class="basket" x="106" y="32" font-size="16">🥺</text>
   </svg>
 </main>
 
@@ -81,14 +81,14 @@
   <div class="env">
     <div class="flap"></div>
     <div class="paper">
-      <p>Gửi Như Ý 💌</p>
+      <p>Gửi Như Ý ✉️</p>
       <p>Nam Phong biết sai rồi, Như Ý đừng giận Nam Phong nữa nha 🥺</p>
       <p>Nếu Như Ý hết giận rồi thì bấm vào link này và gửi Nam Phong một icon bất kì nha 🥰</p>
       <a href="https://www.facebook.com/tran.nam.phong.558266" target="_blank" rel="noopener noreferrer">Gửi icon cho Nam Phong</a>
     </div>
     <div class="front"></div>
   </div>
-  <!-- chảo đang nấu: trứng trái tim lật lên lật xuống -->
+  <!-- chảo đang nấu: trứng ốp la lật lên lật xuống -->
   <svg class="cook" viewBox="0 0 160 110" aria-hidden="true">
     <path class="steam" d="M52 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
     <path class="steam" d="M72 48q-6-10 0-20t0-20" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>
@@ -101,7 +101,7 @@
     </g>
     <g class="egg">
       <ellipse cx="70" cy="72" rx="22" ry="9" fill="#fff" stroke="#eee"/>
-      <path d="M70 78C62 72 60 66 65 64c3-1 5 1 5 3 0-2 2-4 5-3 5 2 3 8-5 14z" fill="#ffb703"/>
+      <circle cx="70" cy="71" r="6" fill="#ffb703"/>
     </g>
   </svg>
 </section>
@@ -232,7 +232,7 @@
       .from('.paper > *', { y: 16, autoAlpha: 0, stagger: .15, duration: .4 }, '-=.4')
       .to('.paper a', { scale: 1.06, duration: .6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
-    // chảo: trứng tim lật, khói bốc, lửa nhảy
+    // chảo: trứng lật, khói bốc, lửa nhảy
     gsap.timeline({ repeat: -1, repeatDelay: .5, delay: .8 })
       .to('.cook .egg', { y: -46, rotation: 180, transformOrigin: '50% 50%', duration: .45, ease: 'power2.out' })
       .to('.cook .egg', { y: 0, rotation: 360, duration: .45, ease: 'power2.in' })
@@ -241,13 +241,13 @@
     gsap.fromTo('.cook .steam', { y: 6, autoAlpha: 0 }, { keyframes: [{ y: -6, autoAlpha: .9, duration: .8 }, { y: -18, autoAlpha: 0, duration: .8 }], stagger: { each: .5, repeat: -1 } });
     gsap.to('.cook .flame path', { scaleY: .7, transformOrigin: '50% 100%', duration: .15, yoyo: true, repeat: -1, stagger: .07 });
 
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 12; i++) {
       const h = document.createElement('span');
-      h.className = 'heart'; h.textContent = ['💖', '💕', '🌸', '✨'][i % 4];
+      h.className = 'heart'; h.textContent = ['🥺', '😢', '😔', '🙏'][i % 4];
       h.style.left = Math.random() * 100 + 'vw';
       document.body.appendChild(h);
       gsap.to(h, { y: -innerHeight - 60, x: gsap.utils.random(-60, 60), rotation: gsap.utils.random(-90, 90), autoAlpha: 0,
-        duration: gsap.utils.random(3, 5), delay: i * .14, ease: 'power1.out', onComplete: () => h.remove() });
+        duration: gsap.utils.random(3, 5), delay: i * .25, ease: 'power1.out', onComplete: () => h.remove() });
     }
   });
 
